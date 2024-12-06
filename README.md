@@ -1,3 +1,5 @@
+![link-preview](https://github.com/user-attachments/assets/c8960294-e74a-4649-aae1-8a9d0a2e547d)
+
 # Laravel Link Preview
 A Laravel package for extracting link previews with customizable parsers, and caching support
 
