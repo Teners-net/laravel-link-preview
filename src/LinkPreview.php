@@ -6,6 +6,7 @@ use InvalidArgumentException;
 use Teners\LaravelLinkPreview\Caches\DefaultAppCache;
 use Teners\LaravelLinkPreview\Caches\PackageCache;
 use Teners\LaravelLinkPreview\Parsers\HtmlParser;
+use Teners\LaravelLinkPreview\Parsers\TwitterParser;
 use Teners\LaravelLinkPreview\Readers\HttpReader;
 
 class LinkPreview
@@ -48,7 +49,7 @@ class LinkPreview
             if ($cache) return $cache;
         }
 
-        return self::fetchPreview($url);
+        return self::fetchAndCachePreview($url);
     }
 
     /**
@@ -72,16 +73,22 @@ class LinkPreview
      * Fetches fresh link preview data for a url
      *
      * @param string $url The URL to fetch the preview for
-     * @return array|mixed The fresh link preview data
+     * @return array The fresh link preview data
      */
-    private static function fetchPreview($url)
+    private static function fetchAndCachePreview(string $url): array
     {
+        $platform = self::detectPlatform($url);
+        $parser = self::getParserForPlatform($platform);
+
         $content = HttpReader::readUrl($url);
-        $preview = HtmlParser::parse($content);
+        $preview = $parser::parse($content);
 
-        $expriry_duration = config('link-preview.cache_duration');
+        if (config('link-preview.enable_caching', true)) {
+            $cacheDuration = config('link-preview.cache_duration');
+            self::getCacheInstance()->storeCache($url, $preview, $cacheDuration);
+        }
 
-        return self::getCacheInstance()->storeCache($url, $preview, $expriry_duration);
+        return $preview;
     }
 
 
@@ -89,21 +96,30 @@ class LinkPreview
      * @param string $url The URL to check
      * @return string|null The platform name (YouTube, Twitter, Vimeo) if detected, otherwise null
      */
-    private function getPlatformFromLink($url)
+    public static function detectPlatform(string $url): string
     {
-        // YouTube link pattern
-        $youtubePattern = '/^(https?:\/\/)?(www\.)?(youtube\.com\/(c\/)?|youtu\.be\/)/i';
+        $patterns = [
+            'youtube' => '/^https?:\/\/(www\.)?(youtube\.com\/watch|youtu\.be\/)/i',
+            'twitter' => '/^https?:\/\/(www\.)?(twitter\.com|x\.com)\//i',
+            'vimeo' => '/^https?:\/\/(www\.)?vimeo\.com\//i',
+        ];
 
-        // Twitter link pattern
-        $twitterPattern = '/^(https?:\/\/)?(www\.)?twitter\.com\//i';
+        foreach ($patterns as $platform => $pattern) {
+            if (preg_match($pattern, $url)) {
+                return $platform;
+            }
+        }
 
-        // Vimeo link pattern
-        $vimeoPattern = '/^(https?:\/\/)?(www\.)?vimeo\.com\//i';
+        return 'html';
+    }
 
-        // Check if the URL matches each platform pattern
-        if (preg_match($youtubePattern, $url)) return 'YouTube';
-        elseif (preg_match($twitterPattern, $url)) return 'Twitter';
-        elseif (preg_match($vimeoPattern, $url)) return 'Vimeo';
-        else return null;
+    private static function getParserForPlatform(string $platform): string
+    {
+        $parsers = [
+            'twitter' => TwitterParser::class,
+            'html' => HtmlParser::class,
+        ];
+
+        return $parsers[$platform] ?? HtmlParser::class;
     }
 }
