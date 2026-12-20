@@ -108,7 +108,7 @@ class HttpReader
 
         $headers = [];
         foreach ($relevantHeaders as $header) {
-            if ($response->hasHeader($header)) {
+            if ($response?->hasHeader($header)) {
                 $headers[$header] = $response->getHeaderLine($header);
             }
         }
