@@ -14,9 +14,6 @@ class LaravelLinkPreviewServiceProvider extends ServiceProvider
 
     public function register()
     {
-        $this->app->singleton('LinkPreview', function () {
-            return new LinkPreview;
-        });
     }
 
     private function registerResources()

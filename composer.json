@@ -34,7 +34,10 @@
         "laravel": {
             "providers": [
                 "Teners\\LaravelLinkPreview\\LaravelLinkPreviewServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "LinkPreview": "Teners\\LaravelLinkPreview\\LinkPreview"
+            }
         }
     },
     "keywords": [
