@@ -5,11 +5,12 @@
     "license": "MIT",
     "homepage": "https://github.com/Teners-net/laravel-link-preview#readme",
     "require": {
+        "php": "^8.3",
         "guzzlehttp/guzzle": "^7.0",
         "symfony/dom-crawler": "^7.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^8.21"
+        "orchestra/testbench": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -33,7 +34,10 @@
         "laravel": {
             "providers": [
                 "Teners\\LaravelLinkPreview\\LaravelLinkPreviewServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "LinkPreview": "Teners\\LaravelLinkPreview\\LinkPreview"
+            }
         }
     },
     "keywords": [

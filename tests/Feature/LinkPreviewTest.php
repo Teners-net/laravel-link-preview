@@ -25,7 +25,7 @@ class LinkPreviewTest extends TestCase
     {
         $this->expectException(PDOException::class);
 
-        LinkPreview::getPreview("teners.net");
+        LinkPreview::getPreview("https://teners.net");
 
         $this->assertTrue(true);
     }
